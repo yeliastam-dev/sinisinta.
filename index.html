@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Sinta</title>
+<style>
+body {
+    margin: 0;
+    font-family: Georgia, serif;
+    background: url('https://i.imgur.com/bXH7I82.png') repeat; /* heart pattern */
+    overflow: hidden;
+    text-align: center;
+    cursor: crosshair;
+}
+.page { display: none; padding: 60px 20px; }
+.page.active { display: block; }
+h1, p {
+    max-width: 800px;
+    margin: 20px auto;
+    color: #333;
+    line-height: 1.6;
+}
+button {
+    padding: 12px 28px;
+    font-size: 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(45deg, #ff4d6d, #ff85b3);
+    color: white;
+    cursor: pointer;
+    margin-top: 30px;
+    transition: 0.3s;
+}
+button:hover { transform: scale(1.1); }
+#gameArea {
+    position: relative;
+    height: 450px;
+    background: #ffe6ec;
+    overflow: hidden;
+    margin-top: 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+.heart {
+    position: absolute;
+    font-size: 40px;
+    cursor: pointer;
+    user-select: none;
+    transition: top 0.5s ease, left 0.5s ease;
+}
+.flash { animation: flash 0.2s; }
+@keyframes flash {
+    0% { transform: scale(1); color: red; }
+    50% { transform: scale(1.5); color: darkred; }
+    100% { transform: scale(1); color: red; }
+}
+.explode {
+    position: absolute;
+    pointer-events: none;
+    color: #8000ff;
+    font-size: 20px;
+    user-select: none;
+}
+#cry { display: none; font-size: 60px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page active">
+    <h1>Hi Sinta</h1>
+    <button onclick="nextPage(2)">Hello</button>
+</div>
+
+<!-- PAGE 2 GUN GAME -->
+<div id="page2" class="page">
+    <h1>Shoot one heart to continue</h1>
+    <div id="gameArea"></div>
+</div>
+
+<!-- PAGE 3 SONG 1 -->
+<div id="page3" class="page">
+    <h1>It Might Be You — Stephen Bishop</h1>
+    <iframe style="border-radius:12px"
+        src="https://open.spotify.com/embed/track/2wBblZ0wyRVjSVKQrNwSFx"
+        width="300" height="380" frameborder="0"
+        allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+    </iframe>
+    <p style="margin-top:20px; font-size:18px;">
+        This song reminds me of us — gentle, meaningful, and true.
+    </p>
+    <button onclick="nextPage(4)">Next Song</button>
+</div>
+
+<!-- PAGE 4 SONG 2 -->
+<div id="page4" class="page">
+    <h1>Valentine — Jim Brickman & Martina McBride</h1>
+    <iframe style="border-radius:12px"
+        src="https://open.spotify.com/embed/track/1h0FYy55fzYJQEry1NF3ne"
+        width="300" height="380" frameborder="0"
+        allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+    </iframe>
+    <p style="margin-top:20px; font-size:18px;">
+        Every day with you feels like Valentine's Day — loving, sweet, and unforgettable.
+    </p>
+    <button onclick="nextPage(5)">Next Song</button>
+</div>
+
+<!-- PAGE 5 SONG 3 -->
+<div id="page5" class="page">
+    <h1>You Decorated My Life — Kenny Rogers</h1>
+    <iframe style="border-radius:12px"
+        src="https://open.spotify.com/embed/track/6SFeCisbYSqaQwL9hucoF2"
+        width="300" height="380" frameborder="0"
+        allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+    </iframe>
+    <p style="margin-top:20px; font-size:18px;">
+        You decorated my life with joy and love — I’m grateful every day for you.
+    </p>
+    <button onclick="nextPage(6)">Next</button>
+</div>
+
+<!-- PAGE 6 FINAL QUESTION -->
+<div id="page6" class="page">
+    <h1>Will you be my Valentine?</h1>
+    <div id="cry">:(</div>
+    <button id="yesBtn" onclick="yesAnswer()">Yes</button>
+    <button id="noBtn" onclick="noAnswer()">No</button>
+</div>
+
+<script>
+// PAGE NAVIGATION
+function nextPage(pageNumber){
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    document.getElementById("page"+pageNumber).classList.add("active");
+}
+
+// GUN GAME
+const gameArea = document.getElementById("gameArea");
+const hearts = [];
+for(let i=0;i<4;i++){
+    const heart = document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="❤";
+    heart.style.top = Math.random()*380+"px";
+    heart.style.left = Math.random()*(window.innerWidth-100)+"px";
+    heart.onclick = function(){ heart.classList.add("flash"); setTimeout(()=>nextPage(3),300); };
+    gameArea.appendChild(heart);
+    hearts.push(heart);
+}
+setInterval(()=>{
+    hearts.forEach(h=>{
+        h.style.top=Math.random()*380+"px";
+        h.style.left=Math.random()*(window.innerWidth-100)+"px";
+    });
+},1000);
+
+// FINAL QUESTION
+let yesSize=16;
+function noAnswer(){
+    document.getElementById("cry").style.display="block";
+    yesSize+=6;
+    document.getElementById("yesBtn").style.fontSize=yesSize+"px";
+}
+function yesAnswer(){
+    explodePurpleHearts();
+    document.getElementById("page6").innerHTML=`<h1>I love you so much, Sinta.<br>Thank you</h1>`;
+}
+
+// EXPLODING PURPLE HEARTS
+function explodePurpleHearts(){
+    const centerX = window.innerWidth/2;
+    const centerY = window.innerHeight/2;
+    for(let i=0;i<80;i++){
+        const heart=document.createElement('div');
+        heart.className='explode';
+        heart.innerHTML='❤';
+        heart.style.left=centerX+'px';
+        heart.style.top=centerY+'px';
+        document.body.appendChild(heart);
+        const angle=Math.random()*2*Math.PI;
+        const distance=150+Math.random()*200;
+        const x=Math.cos(angle)*distance;
+        const y=Math.sin(angle)*distance;
+        heart.style.transition='transform 1.5s ease-out, opacity 2s';
+        setTimeout(()=>{ heart.style.transform=`translate(${x}px,${y}px)`; heart.style.opacity=0; },10);
+        setTimeout(()=>heart.remove(),2000);
+    }
+}
+</script>
+</body>
+</html>
